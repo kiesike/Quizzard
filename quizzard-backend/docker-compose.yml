@@ -1,0 +1,57 @@
+
+
+services:
+
+  # Laravel PHP Application
+  app:
+    build:
+      context: .
+      dockerfile: Dockerfile
+    container_name: quizzard_app
+    restart: unless-stopped
+    working_dir: /var/www
+    volumes:
+      - ./:/var/www
+      - ./docker/php/local.ini:/usr/local/etc/php/conf.d/local.ini
+    networks:
+      - quizzard_network
+
+  # Nginx Web Server
+  nginx:
+    image: nginx:alpine
+    container_name: quizzard_nginx
+    restart: unless-stopped
+    ports:
+      - "8080:80"
+    volumes:
+      - ./:/var/www
+      - ./docker/nginx/nginx.conf:/etc/nginx/conf.d/default.conf
+    depends_on:
+      - app
+    networks:
+      - quizzard_network
+
+  # MySQL Database
+  db:
+    image: mysql:8.0
+    container_name: quizzard_db
+    restart: unless-stopped
+    environment:
+      MYSQL_DATABASE: quizzard
+      MYSQL_ROOT_PASSWORD: rootpassword
+      MYSQL_PASSWORD: quizzardpassword
+      MYSQL_USER: quizzard
+    volumes:
+      - quizzard_db_data:/var/lib/mysql
+    ports:
+      - "3306:3306"
+    networks:
+      - quizzard_network
+
+networks:
+  quizzard_network:
+    driver: bridge
+
+volumes:
+  quizzard_db_data:
+    driver: local

@@ -1,0 +1,172 @@
+import 'package:flutter/material.dart';
+import 'package:quizzard_app/services/admin_service.dart';
+
+class AnnouncementFormScreen extends StatefulWidget {
+  final Map<String, dynamic>? announcement;
+
+  const AnnouncementFormScreen({super.key, this.announcement});
+
+  @override
+  State<AnnouncementFormScreen> createState() => _AnnouncementFormScreenState();
+}
+
+class _AnnouncementFormScreenState extends State<AnnouncementFormScreen> {
+  final _formKey      = GlobalKey<FormState>();
+  final _titleController = TextEditingController();
+  final _bodyController  = TextEditingController();
+  bool _isLoading = false;
+
+  bool get _isEditing => widget.announcement != null;
+
+  @override
+  void initState() {
+    super.initState();
+    if (_isEditing) {
+      _titleController.text = widget.announcement!['title'];
+      _bodyController.text  = widget.announcement!['body'];
+    }
+  }
+
+  @override
+  void dispose() {
+    _titleController.dispose();
+    _bodyController.dispose();
+    super.dispose();
+  }
+
+  Future<void> _save() async {
+    if (!_formKey.currentState!.validate()) return;
+
+    setState(() => _isLoading = true);
+
+    Map<String, dynamic> result;
+
+    if (_isEditing) {
+      result = await AdminService.updateAnnouncement(
+        id:    widget.announcement!['id'],
+        title: _titleController.text.trim(),
+        body:  _bodyController.text.trim(),
+      );
+    } else {
+      result = await AdminService.createAnnouncement(
+        title: _titleController.text.trim(),
+        body:  _bodyController.text.trim(),
+      );
+    }
+
+    setState(() => _isLoading = false);
+
+    if (!mounted) return;
+
+    if (result['success']) {
+      ScaffoldMessenger.of(context).showSnackBar(
+        SnackBar(
+          content: Text(_isEditing
+              ? 'Announcement updated successfully.'
+              : 'Announcement created successfully.'),
+          backgroundColor: Colors.green,
+        ),
+      );
+      Navigator.pop(context, true);
+    } else {
+      ScaffoldMessenger.of(context).showSnackBar(
+        SnackBar(
+          content: Text(result['message'] ?? 'Failed to save announcement.'),
+          backgroundColor: Colors.red,
+        ),
+      );
+    }
+  }
+
+  @override
+  Widget build(BuildContext context) {
+    return Scaffold(
+      backgroundColor: const Color(0xFF1E1E2E),
+      appBar: AppBar(
+        backgroundColor: const Color(0xFF1E1E2E),
+        title: Text(
+          _isEditing ? 'Edit Announcement' : 'New Announcement',
+          style: const TextStyle(color: Colors.white),
+        ),
+        iconTheme: const IconThemeData(color: Colors.white),
+      ),
+      body: SingleChildScrollView(
+        padding: const EdgeInsets.all(24),
+        child: Form(
+          key: _formKey,
+          child: Column(
+            crossAxisAlignment: CrossAxisAlignment.stretch,
+            children: [
+              // Title field
+              TextFormField(
+                controller: _titleController,
+                style: const TextStyle(color: Colors.white),
+                decoration: _inputDecoration('Title', Icons.title),
+                validator: (value) {
+                  if (value == null || value.isEmpty) {
+                    return 'Title is required';
+                  }
+                  return null;
+                },
+              ),
+              const SizedBox(height: 16),
+
+              // Body field
+              TextFormField(
+                controller: _bodyController,
+                style: const TextStyle(color: Colors.white),
+                maxLines: 6,
+                decoration: _inputDecoration('Body', Icons.article_outlined),
+                validator: (value) {
+                  if (value == null || value.isEmpty) {
+                    return 'Body is required';
+                  }
+                  return null;
+                },
+              ),
+              const SizedBox(height: 24),
+
+              // Save button
+              ElevatedButton(
+                onPressed: _isLoading ? null : _save,
+                style: ElevatedButton.styleFrom(
+                  backgroundColor: const Color(0xFF7C83FD),
+                  padding: const EdgeInsets.symmetric(vertical: 16),
+                  shape: RoundedRectangleBorder(
+                    borderRadius: BorderRadius.circular(12),
+                  ),
+                ),
+                child: _isLoading
+                    ? const CircularProgressIndicator(color: Colors.white)
+                    : Text(
+                        _isEditing ? 'Update' : 'Create',
+                        style: const TextStyle(
+                            fontSize: 16, color: Colors.white),
+                      ),
+              ),
+            ],
+          ),
+        ),
+      ),
+    );
+  }
+
+  InputDecoration _inputDecoration(String label, IconData icon) {
+    return InputDecoration(
+      labelText: label,
+      labelStyle: const TextStyle(color: Colors.white54),
+      prefixIcon: Icon(icon, color: Colors.white54),
+      filled: true,
+      fillColor: const Color(0xFF2A2A3E),
+      border: OutlineInputBorder(
+        borderRadius: BorderRadius.circular(12),
+        borderSide: BorderSide.none,
+      ),
+      focusedBorder: OutlineInputBorder(
+        borderRadius: BorderRadius.circular(12),
+        borderSide: const BorderSide(color: Color(0xFF7C83FD)),
+      ),
+      errorStyle: const TextStyle(color: Colors.redAccent),
+    );
+  }
+}

@@ -1,0 +1,31 @@
+# Laravel
+quizzard-backend/.env
+quizzard-backend/vendor/
+quizzard-backend/node_modules/
+quizzard-backend/storage/logs/*
+quizzard-backend/storage/framework/cache/*
+quizzard-backend/storage/framework/sessions/*
+quizzard-backend/storage/framework/views/*
+quizzard-backend/bootstrap/cache/*
+quizzard-backend/.phpunit.result.cache
+
+# Flutter
+quizzard_app/.dart_tool/
+quizzard_app/.flutter-plugins
+quizzard_app/.flutter-plugins-dependencies
+quizzard_app/build/
+quizzard_app/.idea/
+quizzard_app/*.iml
+quizzard_app/android/.gradle/
+quizzard_app/android/local.properties
+quizzard_app/android/app/debug/
+quizzard_app/android/app/release/
+quizzard_app/android/app/profile/
+
+# IntelliJ / Android Studio
+.idea/
+
+# General
+.DS_Store
+Thumbs.db
+*.log
